@@ -8,10 +8,10 @@ namespace SistemaPeliculas.Core.Entities
         public string Length { get; set; } = null!;
         public string Genre { get; set; } = null!;
         public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
-        public virtual ICollection<Actor> Actors { get; set; } = new List<Actor>();
         public virtual ICollection<Watchlist> Watchlists { get; set; } = new List<Watchlist>();
         public virtual ICollection<MovieCast> MovieCasts { get; set; } = new List<MovieCast>();
         public virtual ICollection<Award> Awards { get; set; } = new List<Award>();
         public virtual ICollection<Soundtrack> Soundtracks { get; set; } = new List<Soundtrack>();
+        public virtual ICollection<FilmingLocation> FilmingLocations { get; set; } = new List<FilmingLocation>();
     }
 }

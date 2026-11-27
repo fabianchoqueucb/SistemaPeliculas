@@ -19,6 +19,7 @@ namespace SistemaPeliculas.Infrastructure.Data
         public virtual DbSet<MovieCast> MovieCasts { get; set; } = null!;
         public virtual DbSet<Award> Awards { get; set; } = null!;
         public virtual DbSet<Soundtrack> Soundtracks { get; set; } = null!;
+        public virtual DbSet<FilmingLocation> FilmingLocations { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

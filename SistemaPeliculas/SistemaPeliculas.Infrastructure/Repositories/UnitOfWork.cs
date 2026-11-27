@@ -9,11 +9,12 @@ namespace SistemaPeliculas.Infrastructure.Repositories
         private readonly PeliculasContext _context;
         public readonly IMovieRepository? _movieRepository;
         public readonly IReviewRepository? _reviewRepository;
-        public readonly IActorRepository? _actorRepository;
+        public readonly IBaseRepository<Actor>? _actorRepository;
         public readonly IWatchlistRepository? _watchlistRepository;
         public readonly IMovieCastRepository? _movieCastRepository;
         public readonly IAwardRepository? _awardRepository;
         public readonly ISoundtrackRepository? _soundtrackRepository;
+        public readonly IFilmingLocationRepository? _filmingLocationRepository;
         public readonly IBaseRepository<User>? _userRepository;
         public readonly IBaseRepository<Comment>? _commentRepository;
 
@@ -28,8 +29,8 @@ namespace SistemaPeliculas.Infrastructure.Repositories
         public IReviewRepository ReviewRepository =>
             _reviewRepository ?? new ReviewRepository(_context);
 
-        public IActorRepository ActorRepository =>
-            _actorRepository ?? new ActorRepository(_context);
+        public IBaseRepository<Actor> ActorRepository =>
+            _actorRepository ?? new BaseRepository<Actor>(_context);
 
         public IWatchlistRepository WatchlistRepository =>
             _watchlistRepository ?? new WatchlistRepository(_context);
@@ -42,6 +43,9 @@ namespace SistemaPeliculas.Infrastructure.Repositories
 
         public ISoundtrackRepository SoundtrackRepository =>
             _soundtrackRepository ?? new SoundtrackRepository(_context);
+
+        public IFilmingLocationRepository FilmingLocationRepository =>
+            _filmingLocationRepository ?? new FilmingLocationRepository(_context);
 
         public IBaseRepository<User> UserRepository =>
             _userRepository ?? new BaseRepository<User>(_context);

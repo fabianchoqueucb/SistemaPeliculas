@@ -53,19 +53,18 @@ GET {{host}}/api/actors
 ### 10. Consultar actores filtrando por nombre
 GET {{host}}/api/actors?name=Brando
 
-### 11. Consultar actores filtrando por película (MovieId = 1)
-GET {{host}}/api/actors?movieId=1
+### 11. Consultar los actores de una película (ahora es el reparto)
+GET {{host}}/api/moviecast?movieId=1
 
 ### 12. Consultar biografía de actor por Id
 GET {{host}}/api/actors/1
 
-### 13. Registrar nuevo actor asociado a película
+### 13. Registrar nuevo actor (para asociarlo a una película se usa POST /api/moviecast)
 POST {{host}}/api/actors
 Content-Type: application/json
 
 {
   "id": 0,
-  "movieId": 1,
   "firstName": "Robert",
   "lastName": "Duvall",
   "email": "robert.duvall@hollywood.com",
@@ -79,7 +78,6 @@ Content-Type: application/json
 
 {
   "id": 1,
-  "movieId": 1,
   "firstName": "Marlon",
   "lastName": "Brando Jr.",
   "email": "marlon.brando@hollywood.com",

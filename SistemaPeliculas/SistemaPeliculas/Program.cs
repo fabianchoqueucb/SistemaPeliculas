@@ -41,6 +41,7 @@ namespace SistemaPeliculas
             builder.Services.AddTransient<IMovieCastService, MovieCastService>();
             builder.Services.AddTransient<IAwardService, AwardService>();
             builder.Services.AddTransient<ISoundtrackService, SoundtrackService>();
+            builder.Services.AddTransient<IFilmingLocationService, FilmingLocationService>();
 
             builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
             {
@@ -67,6 +68,8 @@ namespace SistemaPeliculas
             builder.Services.AddScoped<ActualizarAwardDtoValidator>();
             builder.Services.AddScoped<CrearSoundtrackDtoValidator>();
             builder.Services.AddScoped<ActualizarSoundtrackDtoValidator>();
+            builder.Services.AddScoped<CrearFilmingLocationDtoValidator>();
+            builder.Services.AddScoped<ActualizarFilmingLocationDtoValidator>();
 
             var app = builder.Build();
 

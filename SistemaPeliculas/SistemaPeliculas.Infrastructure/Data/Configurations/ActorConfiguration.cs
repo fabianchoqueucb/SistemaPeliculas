@@ -29,11 +29,6 @@ namespace SistemaPeliculas.Infrastructure.Data.Configurations
             builder.Property(e => e.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);
-
-            builder.HasOne(d => d.Movie)
-                .WithMany(p => p.Actors)
-                .HasForeignKey(d => d.MovieId)
-                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

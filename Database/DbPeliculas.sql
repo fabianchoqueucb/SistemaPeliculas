@@ -61,16 +61,15 @@ CREATE TABLE comment (
   CONSTRAINT FK_Comment_User   FOREIGN KEY (UserId)   REFERENCES `user`(Id) ON DELETE SET NULL
 );
 
+-- Datos de la PERSONA. En qué películas participa se registra en movie_cast (reparto)
 CREATE TABLE actor (
   Id          INT          NOT NULL AUTO_INCREMENT,
-  MovieId     INT          NULL,
   FirstName   VARCHAR(100) NOT NULL,
   LastName    VARCHAR(100) NOT NULL,
   Email       VARCHAR(100) NOT NULL,
   DateOfBirth DATE         NOT NULL,
   IsActive    TINYINT(1)   NOT NULL DEFAULT 1,
-  PRIMARY KEY (Id),
-  CONSTRAINT FK_Actor_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE SET NULL
+  PRIMARY KEY (Id)
 );
 
 CREATE TABLE watchlist (
@@ -128,6 +127,22 @@ CREATE TABLE soundtrack (
   CONSTRAINT FK_Soundtrack_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE CASCADE
 );
 
+-- Locaciones de rodaje: dónde se filmó cada película, en qué fechas y qué escenas
+CREATE TABLE filming_location (
+  Id                INT          NOT NULL AUTO_INCREMENT,
+  MovieId           INT          NOT NULL,
+  PlaceName         VARCHAR(150) NOT NULL,
+  City              VARCHAR(100) NOT NULL,
+  Country           VARCHAR(100) NOT NULL,
+  LocationType      VARCHAR(20)  NOT NULL,        -- Estudio | Exterior
+  ShootingStartDate DATE         NOT NULL,
+  ShootingEndDate   DATE         NOT NULL,
+  SceneDescription  VARCHAR(500) NOT NULL,        -- qué se grabó ahí
+  PRIMARY KEY (Id),
+  UNIQUE KEY UK_FilmingLocation_Movie_Place_City (MovieId, PlaceName, City),
+  CONSTRAINT FK_FilmingLocation_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE CASCADE
+);
+
 -- ---------------------------------------------------------------------
 -- Datos semilla (al menos un usuario por rol)
 -- Contraseñas de prueba: moderador = Moderador.2026 | usuarios = Usuario.2026
@@ -152,11 +167,11 @@ INSERT INTO review (MovieId, UserId, Description, Date, Grade) VALUES
 INSERT INTO comment (ReviewId, UserId, Description, Date, IsActive) VALUES
 (1, 3, 'Totalmente de acuerdo, un clásico.', '2026-10-02 10:00:00', 1);
 
-INSERT INTO actor (Id, MovieId, FirstName, LastName, Email, DateOfBirth, IsActive) VALUES
-(1, 1, 'Marlon', 'Brando', 'marlon.brando@hollywood.com', '1924-04-03', 1),
-(2, 1, 'Al',     'Pacino', 'al.pacino@hollywood.com',      '1940-04-25', 1),
-(3, 2, 'Tom',    'Hanks',  'tom.hanks@hollywood.com',       '1956-07-09', 1),
-(4, 3, 'Song',   'Kang-ho','song.kangho@cinema.kr',         '1967-01-17', 1);
+INSERT INTO actor (Id, FirstName, LastName, Email, DateOfBirth, IsActive) VALUES
+(1, 'Marlon', 'Brando', 'marlon.brando@hollywood.com', '1924-04-03', 1),
+(2, 'Al',     'Pacino', 'al.pacino@hollywood.com',      '1940-04-25', 1),
+(3, 'Tom',    'Hanks',  'tom.hanks@hollywood.com',       '1956-07-09', 1),
+(4, 'Song',   'Kang-ho','song.kangho@cinema.kr',         '1967-01-17', 1);
 
 INSERT INTO watchlist (Id, UserId, MovieId, DateAdded) VALUES
 (1, 2, 1, '2026-10-20 14:00:00'),
@@ -187,6 +202,16 @@ INSERT INTO soundtrack (Id, MovieId, SongTitle, Artist, Composer, Duration, Appe
 (6, 2, 'I Will Go Sailing No More',  'Randy Newman',   'Randy Newman',    '2:58', 52,  'Original'),
 (7, 3, 'Belt of Faith',              'Jung Jae-il',    'Jung Jae-il',     '3:41', 40,  'Original'),
 (8, 3, 'In Ginocchio da Te',         'Gianni Morandi', 'Bruno Zambrini',  '2:43', 106, 'Licenciada');
+
+INSERT INTO filming_location (Id, MovieId, PlaceName, City, Country, LocationType, ShootingStartDate, ShootingEndDate, SceneDescription) VALUES
+(1, 1, 'Filmways Studios',          'Nueva York',          'Estados Unidos', 'Estudio',  '1971-03-29', '1971-06-30', 'Interiores de la casa Corleone y la oficina de Don Vito'),
+(2, 1, 'Mansión de Longfellow Avenue','Nueva York',        'Estados Unidos', 'Exterior', '1971-04-01', '1971-04-30', 'Boda de Connie en el jardín de los Corleone'),
+(3, 1, 'Bar Vitelli',               'Savoca',              'Italia',         'Exterior', '1971-07-05', '1971-07-15', 'Michael conoce a Apollonia y pide su mano'),
+(4, 1, 'Castello degli Schiavi',    'Fiumefreddo di Sicilia','Italia',       'Exterior', '1971-07-16', '1971-07-30', 'Exilio de Michael en Sicilia'),
+(5, 2, 'Pixar Animation Studios',   'Point Richmond',      'Estados Unidos', 'Estudio',  '1993-01-04', '1995-08-31', 'Producción completa de la animación'),
+(6, 3, 'Goyang Aqua Studio',        'Goyang',              'Corea del Sur',  'Estudio',  '2018-05-18', '2018-09-19', 'Set de la casa de la familia Park'),
+(7, 3, 'Ahyeon-dong',               'Seúl',                'Corea del Sur',  'Exterior', '2018-06-01', '2018-06-20', 'Barrio y semisótano de la familia Kim'),
+(8, 4, 'Estudios Churubusco',       'Ciudad de México',    'México',         'Estudio',  '2026-03-02', '2026-08-28', 'Escenas de interiores de la película');
 
 -- ---------------------------------------------------------------------
 -- Usuario de conexión para la API (el mismo en la PC de todo el grupo)

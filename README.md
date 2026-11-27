@@ -86,12 +86,14 @@ Reglas: el usuario y la película deben existir, la película debe estar ya estr
 | Operación | Endpoint |
 |---|---|
 | Registrar actor | `POST /api/actors` |
-| Consultar actores | `GET /api/actors?name=&movieId=` |
+| Consultar actores | `GET /api/actors?name=` |
 | Consultar por Id | `GET /api/actors/{id}` |
 | Actualizar | `PUT /api/actors/{id}` |
 | Eliminar | `DELETE /api/actors/{id}` |
 
-Reglas: si se asocia el actor a una película (`movieId`), esa película debe existir. Si se elimina una película, sus actores se conservan con `movieId` vacío.
+El actor guarda solo los datos de la persona (nombre, correo, fecha de nacimiento y si está activo). En qué películas participa y qué personaje hizo se registra en el reparto (`/api/moviecast`), por eso un actor puede estar en varias películas.
+
+Reglas: para actualizar o eliminar, el actor debe existir. Si se elimina un actor, también se eliminan su participación en el reparto y sus premios.
 
 ### Gestionar lista de seguimiento (favoritos)
 

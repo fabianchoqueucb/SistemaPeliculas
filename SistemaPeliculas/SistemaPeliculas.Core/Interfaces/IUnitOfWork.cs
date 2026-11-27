@@ -6,11 +6,12 @@ namespace SistemaPeliculas.Core.Interfaces
     {
         IMovieRepository MovieRepository { get; }
         IReviewRepository ReviewRepository { get; }
-        IActorRepository ActorRepository { get; }
+        IBaseRepository<Actor> ActorRepository { get; }
         IWatchlistRepository WatchlistRepository { get; }
         IMovieCastRepository MovieCastRepository { get; }
         IAwardRepository AwardRepository { get; }
         ISoundtrackRepository SoundtrackRepository { get; }
+        IFilmingLocationRepository FilmingLocationRepository { get; }
         IBaseRepository<User> UserRepository { get; }
         IBaseRepository<Comment> CommentRepository { get; }
 

@@ -18,7 +18,7 @@ namespace SistemaPeliculas.Services.Services
 
         public async Task<IEnumerable<Actor>> GetActorsAsync(ActorQueryFilters? filters)
         {
-            var actors = await _unitOfWork.ActorRepository.GetActorsWithMovieAsync();
+            var actors = await _unitOfWork.ActorRepository.GetAll();
 
             if (!string.IsNullOrWhiteSpace(filters.Name))
             {
@@ -26,31 +26,18 @@ namespace SistemaPeliculas.Services.Services
                     x.FirstName.ToLower().Contains(filters.Name.ToLower()) ||
                     x.LastName.ToLower().Contains(filters.Name.ToLower()));
             }
-            if (filters.MovieId != null && filters.MovieId > 0)
-            {
-                actors = actors.Where(x => x.MovieId == filters.MovieId);
-            }
 
             return actors;
         }
 
         public async Task<Actor?> GetActorByIdAsync(int id)
         {
-            return await _unitOfWork.ActorRepository.GetActorWithDetailsAsync(id);
+            return await _unitOfWork.ActorRepository.GetById(id);
         }
 
         public async Task InsertActor(Actor actor)
         {
-            //1. Si se asocia a una película, el MovieId debe existir
-            if (actor.MovieId.HasValue && actor.MovieId.Value > 0)
-            {
-                var movie = await _unitOfWork.MovieRepository.GetById(actor.MovieId.Value);
-                if (movie == null)
-                {
-                    throw new BusinessException("La película especificada no existe");
-                }
-            }
-
+            // Las películas en las que participa el actor se registran en el Reparto (api/moviecast)
             await _unitOfWork.ActorRepository.Add(actor);
             await _unitOfWork.SaveChangesAsync();
         }
@@ -64,22 +51,11 @@ namespace SistemaPeliculas.Services.Services
                 throw new BusinessException("El actor no existe");
             }
 
-            //2. Si se asocia a una película, el MovieId debe existir
-            if (actor.MovieId.HasValue && actor.MovieId.Value > 0)
-            {
-                var movie = await _unitOfWork.MovieRepository.GetById(actor.MovieId.Value);
-                if (movie == null)
-                {
-                    throw new BusinessException("La película especificada no existe");
-                }
-            }
-
             // Actualizar campos sin modificar el ID
             existingActor.FirstName = actor.FirstName;
             existingActor.LastName = actor.LastName;
             existingActor.Email = actor.Email;
             existingActor.DateOfBirth = actor.DateOfBirth;
-            existingActor.MovieId = actor.MovieId;
             existingActor.IsActive = actor.IsActive;
 
             await _unitOfWork.ActorRepository.Update(existingActor);
