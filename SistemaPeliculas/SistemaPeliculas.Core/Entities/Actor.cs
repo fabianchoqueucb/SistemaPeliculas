@@ -12,6 +12,8 @@ namespace SistemaPeliculas.Core.Entities
         public virtual Movie? Movie { get; set; }
 
         public virtual ICollection<MovieCast> MovieCasts { get; set; } = new List<MovieCast>();
+
+        public virtual ICollection<Award> Awards { get; set; } = new List<Award>();
     }
 }
 

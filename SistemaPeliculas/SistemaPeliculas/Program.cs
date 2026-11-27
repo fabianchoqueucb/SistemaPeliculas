@@ -39,6 +39,7 @@ namespace SistemaPeliculas
             builder.Services.AddTransient<IActorService, ActorService>();
             builder.Services.AddTransient<IWatchlistService, WatchlistService>();
             builder.Services.AddTransient<IMovieCastService, MovieCastService>();
+            builder.Services.AddTransient<IAwardService, AwardService>();
 
             builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
             {
@@ -61,6 +62,8 @@ namespace SistemaPeliculas
             builder.Services.AddScoped<CrearWatchlistDtoValidator>();
             builder.Services.AddScoped<CrearMovieCastDtoValidator>();
             builder.Services.AddScoped<ActualizarMovieCastDtoValidator>();
+            builder.Services.AddScoped<CrearAwardDtoValidator>();
+            builder.Services.AddScoped<ActualizarAwardDtoValidator>();
 
             var app = builder.Build();
 

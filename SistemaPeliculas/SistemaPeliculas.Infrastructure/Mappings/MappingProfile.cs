@@ -50,6 +50,14 @@ namespace SistemaPeliculas.Infrastructure.Mappings
             CreateMap<MovieCastDto, MovieCast>()
                 .ForMember(d => d.Movie, o => o.Ignore())
                 .ForMember(d => d.Actor, o => o.Ignore());
+
+            CreateMap<Award, AwardDto>()
+                .ForMember(d => d.MovieTitle, o => o.MapFrom(s => s.Movie != null ? s.Movie.Title : null))
+                .ForMember(d => d.ActorName, o => o.MapFrom(s => s.Actor != null ? s.Actor.FirstName + " " + s.Actor.LastName : null));
+
+            CreateMap<AwardDto, Award>()
+                .ForMember(d => d.Movie, o => o.Ignore())
+                .ForMember(d => d.Actor, o => o.Ignore());
         }
     }
 }

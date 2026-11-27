@@ -99,6 +99,20 @@ CREATE TABLE movie_cast (
   CONSTRAINT FK_MovieCast_Actor FOREIGN KEY (ActorId) REFERENCES actor(Id) ON DELETE CASCADE
 );
 
+-- Premios y nominaciones de una película, o de un actor por una película
+CREATE TABLE award (
+  Id        INT          NOT NULL AUTO_INCREMENT,
+  AwardName VARCHAR(100) NOT NULL,               -- Óscar, Globo de Oro, Palma de Oro...
+  Category  VARCHAR(100) NOT NULL,               -- Mejor Película, Mejor Actor...
+  Year      INT          NOT NULL,
+  MovieId   INT          NOT NULL,
+  ActorId   INT          NULL,                   -- obligatorio en categorías de actuación
+  Result    VARCHAR(20)  NOT NULL,               -- Nominado | Ganador
+  PRIMARY KEY (Id),
+  CONSTRAINT FK_Award_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE CASCADE,
+  CONSTRAINT FK_Award_Actor FOREIGN KEY (ActorId) REFERENCES actor(Id) ON DELETE CASCADE
+);
+
 -- ---------------------------------------------------------------------
 -- Datos semilla (al menos un usuario por rol)
 -- Contraseñas de prueba: moderador = Moderador.2026 | usuarios = Usuario.2026
@@ -139,6 +153,15 @@ INSERT INTO movie_cast (Id, MovieId, ActorId, CharacterName, CastRole, CreditOrd
 (2, 1, 2, 'Michael Corleone', 'Principal', 2),
 (3, 2, 3, 'Woody',            'Principal', 1),
 (4, 3, 4, 'Kim Ki-taek',      'Principal', 1);
+
+INSERT INTO award (Id, AwardName, Category, Year, MovieId, ActorId, Result) VALUES
+(1, 'Óscar',        'Mejor Película',          1973, 1, NULL, 'Ganador'),
+(2, 'Óscar',        'Mejor Actor',             1973, 1, 1,    'Ganador'),
+(3, 'Óscar',        'Mejor Actor de Reparto',  1973, 1, 2,    'Nominado'),
+(4, 'Globo de Oro', 'Mejor Actor - Drama',     1973, 1, 1,    'Ganador'),
+(5, 'Óscar',        'Mejor Guion Original',    1996, 2, NULL, 'Nominado'),
+(6, 'Palma de Oro', 'Mejor Película',          2019, 3, NULL, 'Ganador'),
+(7, 'Óscar',        'Mejor Película',          2020, 3, NULL, 'Ganador');
 
 -- ---------------------------------------------------------------------
 -- Usuario de conexión para la API (el mismo en la PC de todo el grupo)

@@ -51,5 +51,17 @@ namespace SistemaPeliculas.Core.Helpers
             Console.WriteLine("Fecha no válida: " + fechaTexto);
             return null;
         }
+
+        /// <summary>
+        /// Una categoría de premio es de actuación si contiene "Actor" o "Actriz"
+        /// (ej: "Mejor Actor", "Mejor Actriz de Reparto"). La usan Premios y Reparto.
+        /// </summary>
+        public static bool EsCategoriaActuacion(string? category)
+        {
+            if (string.IsNullOrWhiteSpace(category)) return false;
+
+            return category.Contains("Actor", StringComparison.OrdinalIgnoreCase)
+                || category.Contains("Actriz", StringComparison.OrdinalIgnoreCase);
+        }
     }
 }

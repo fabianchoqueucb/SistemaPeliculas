@@ -1,6 +1,7 @@
 using System.Net;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Exceptions;
+using SistemaPeliculas.Core.Helpers;
 using SistemaPeliculas.Core.Interfaces;
 using SistemaPeliculas.Core.QueryFilters;
 using SistemaPeliculas.Services.Interfaces;
@@ -82,8 +83,12 @@ namespace SistemaPeliculas.Services.Services
             if (movieCast == null)
                 throw new BusinessException("El registro de reparto no existe", HttpStatusCode.NotFound);
 
-            //6. No se puede eliminar del reparto a un actor con un premio de actuación por esa película
-            //   (se completa junto con el caso de uso de Premios, que todavía no existe)
+            //6. No se puede eliminar del reparto a un actor que tenga un premio de actuación
+            //   por esa película (cuenta tanto Nominado como Ganador)
+            var premiosActor = await _unitOfWork.AwardRepository
+                .GetByMovieAndActorAsync(movieCast.MovieId, movieCast.ActorId);
+            if (premiosActor.Any(x => Procesos.EsCategoriaActuacion(x.Category)))
+                throw new BusinessException("No se puede eliminar del reparto a un actor con un premio de actuación por esta película");
 
             await _unitOfWork.MovieCastRepository.Delete(id);
             await _unitOfWork.SaveChangesAsync();
