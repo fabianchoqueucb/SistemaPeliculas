@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaPeliculas.Api.Response;
 using SistemaPeliculas.Core.DTOs;
@@ -10,6 +11,7 @@ using SistemaPeliculas.Services.Validators;
 
 namespace SistemaPeliculas.Api.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class AwardController : ControllerBase
@@ -33,6 +35,15 @@ namespace SistemaPeliculas.Api.Controllers
         public async Task<IActionResult> GetAwards([FromQuery] AwardQueryFilters? filters)
         {
             var awards = await _awardService.GetAllAwardsAsync(filters);
+            var awardsDto = _mapper.Map<IEnumerable<AwardDto>>(awards);
+            var response = new ApiResponse<IEnumerable<AwardDto>>(awardsDto);
+            return Ok(response);
+        }
+
+        [HttpGet("dapper")]
+        public async Task<IActionResult> GetAwardsDapper([FromQuery] int limit = 10)
+        {
+            var awards = await _awardService.GetAllAwardsDapperAsync(limit);
             var awardsDto = _mapper.Map<IEnumerable<AwardDto>>(awards);
             var response = new ApiResponse<IEnumerable<AwardDto>>(awardsDto);
             return Ok(response);

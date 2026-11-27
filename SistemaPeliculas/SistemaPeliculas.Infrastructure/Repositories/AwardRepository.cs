@@ -1,14 +1,34 @@
 using Microsoft.EntityFrameworkCore;
+using SistemaPeliculas.Core.CustomEntities;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Interfaces;
 using SistemaPeliculas.Infrastructure.Data;
+using SistemaPeliculas.Infrastructure.Queries;
 
 namespace SistemaPeliculas.Infrastructure.Repositories
 {
     public class AwardRepository : BaseRepository<Award>, IAwardRepository
     {
-        public AwardRepository(PeliculasContext context) : base(context)
+        private readonly IDapperContext _dapper;
+
+        public AwardRepository(PeliculasContext context,
+            IDapperContext dapper)
+            : base(context)
         {
+            _dapper = dapper;
+        }
+
+        public async Task<IEnumerable<AwardDetalle>> GetAllAwardsDapperAsync(int limit = 10)
+        {
+            try
+            {
+                return await _dapper.QueryAsync<AwardDetalle>
+                    (Primero.ultimosPremiosMySql, new { Limit = limit });
+            }
+            catch (Exception err)
+            {
+                throw new Exception(err.Message);
+            }
         }
 
         public async Task<IEnumerable<Award>> GetAllWithDetailsAsync()
@@ -39,6 +59,11 @@ namespace SistemaPeliculas.Infrastructure.Repositories
             return await _entities
                 .Where(x => x.MovieId == movieId && x.ActorId == actorId)
                 .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Award>> GetByActorAsync(int actorId)
+        {
+            return await _entities.Where(x => x.ActorId == actorId).ToListAsync();
         }
     }
 }

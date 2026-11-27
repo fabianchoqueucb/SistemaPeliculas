@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaPeliculas.Api.Response;
 using SistemaPeliculas.Core.DTOs;
@@ -10,6 +11,7 @@ using SistemaPeliculas.Services.Validators;
 
 namespace SistemaPeliculas.Api.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class SoundtrackController : ControllerBase

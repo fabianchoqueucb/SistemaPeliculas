@@ -1,3 +1,4 @@
+using System.Data;
 using SistemaPeliculas.Core.Entities;
 
 namespace SistemaPeliculas.Core.Interfaces
@@ -14,8 +15,18 @@ namespace SistemaPeliculas.Core.Interfaces
         IFilmingLocationRepository FilmingLocationRepository { get; }
         IBaseRepository<User> UserRepository { get; }
         IBaseRepository<Comment> CommentRepository { get; }
+        IReportesRepository ReportesRepository { get; }
+        ISecurityRepository SecurityRepository { get; }
 
         void SaveChanges();
         Task SaveChangesAsync();
+
+        //Dapper
+        Task BeginTransactionAsync();
+        Task CommitAsync();
+        Task RollbackAsync();
+
+        IDbConnection? GetDbConnection();
+        IDbTransaction? GetDbTransaction();
     }
 }

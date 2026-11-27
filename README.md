@@ -93,7 +93,7 @@ Reglas: el usuario y la película deben existir, la película debe estar ya estr
 
 El actor guarda solo los datos de la persona (nombre, correo, fecha de nacimiento y si está activo). En qué películas participa y qué personaje hizo se registra en el reparto (`/api/moviecast`), por eso un actor puede estar en varias películas.
 
-Reglas: para actualizar o eliminar, el actor debe existir. Si se elimina un actor, también se eliminan su participación en el reparto y sus premios.
+Reglas: para actualizar o eliminar, el actor debe existir, y no se puede eliminar un actor que tenga premios de actuación (Nominado o Ganador). Si se elimina un actor sin premios de actuación, también se elimina su participación en el reparto.
 
 ### Gestionar lista de seguimiento (favoritos)
 

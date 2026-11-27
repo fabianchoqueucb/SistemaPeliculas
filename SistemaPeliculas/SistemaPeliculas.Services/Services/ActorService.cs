@@ -1,6 +1,7 @@
 using System.Net;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Exceptions;
+using SistemaPeliculas.Core.Helpers;
 using SistemaPeliculas.Core.Interfaces;
 using SistemaPeliculas.Core.QueryFilters;
 using SistemaPeliculas.Services.Interfaces;
@@ -69,6 +70,13 @@ namespace SistemaPeliculas.Services.Services
             if (actor == null)
             {
                 throw new BusinessException("El actor no existe", HttpStatusCode.NotFound);
+            }
+
+            //2. No se puede eliminar un actor que tenga premios de actuación (Nominado o Ganador)
+            var premiosActor = await _unitOfWork.AwardRepository.GetByActorAsync(id);
+            if (premiosActor.Any(x => Procesos.EsCategoriaActuacion(x.Category)))
+            {
+                throw new BusinessException("No se puede eliminar un actor que tiene premios de actuación");
             }
 
             await _unitOfWork.ActorRepository.Delete(id);

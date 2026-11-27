@@ -1,4 +1,5 @@
 using System.Net;
+using SistemaPeliculas.Core.CustomEntities;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Exceptions;
 using SistemaPeliculas.Core.Helpers;
@@ -39,6 +40,11 @@ namespace SistemaPeliculas.Services.Services
             }
 
             return awards;
+        }
+
+        public async Task<IEnumerable<AwardDetalle>> GetAllAwardsDapperAsync(int limit = 10)
+        {
+            return await _unitOfWork.AwardRepository.GetAllAwardsDapperAsync(limit);
         }
 
         public async Task<Award?> GetAwardByIdAsync(int id)

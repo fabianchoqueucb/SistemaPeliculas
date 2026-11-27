@@ -1,5 +1,6 @@
 using System.Globalization;
 using AutoMapper;
+using SistemaPeliculas.Core.CustomEntities;
 using SistemaPeliculas.Core.DTOs;
 using SistemaPeliculas.Core.Entities;
 
@@ -55,6 +56,11 @@ namespace SistemaPeliculas.Infrastructure.Mappings
             CreateMap<AwardDto, Award>()
                 .ForMember(d => d.Movie, o => o.Ignore())
                 .ForMember(d => d.Actor, o => o.Ignore());
+
+            // Resultado del query Dapper (mismos nombres de propiedades que el DTO)
+            CreateMap<AwardDetalle, AwardDto>();
+
+            CreateMap<Security, SecurityDto>().ReverseMap();
 
             CreateMap<Soundtrack, SoundtrackDto>()
                 .ForMember(d => d.MovieTitle, o => o.MapFrom(s => s.Movie != null ? s.Movie.Title : null));

@@ -127,6 +127,16 @@ CREATE TABLE soundtrack (
   CONSTRAINT FK_Soundtrack_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE CASCADE
 );
 
+-- Cuentas para iniciar sesión en la API (JWT). Separada de `user`, como en la guía del docente
+CREATE TABLE security (
+  Id       INT          NOT NULL AUTO_INCREMENT,
+  Login    VARCHAR(50)  NOT NULL,
+  Password VARCHAR(200) NOT NULL,                -- hash PBKDF2: iteraciones.sal.hash
+  Name     VARCHAR(100) NOT NULL,
+  Role     VARCHAR(15)  NOT NULL,                -- Administrator | Consumer (enum RoleType)
+  PRIMARY KEY (Id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Locaciones de rodaje: dónde se filmó cada película, en qué fechas y qué escenas
 CREATE TABLE filming_location (
   Id                INT          NOT NULL AUTO_INCREMENT,
@@ -202,6 +212,11 @@ INSERT INTO soundtrack (Id, MovieId, SongTitle, Artist, Composer, Duration, Appe
 (6, 2, 'I Will Go Sailing No More',  'Randy Newman',   'Randy Newman',    '2:58', 52,  'Original'),
 (7, 3, 'Belt of Faith',              'Jung Jae-il',    'Jung Jae-il',     '3:41', 40,  'Original'),
 (8, 3, 'In Ginocchio da Te',         'Gianni Morandi', 'Bruno Zambrini',  '2:43', 106, 'Licenciada');
+
+-- Mismos hashes de la tabla user: Ana = Moderador.2026 | Carlos = Usuario.2026
+INSERT INTO security (Id, Login, Password, Name, Role) VALUES
+(1, 'ana.moderadora@peliculas.com', '10000.8vj/giGfKYYa7k/yLyTcfw==.J0BOf6t71iQuSB+u3YYN6UfS8amyAVnTKAJWq5pklFU=', 'Ana Rojas',      'Administrator'),
+(2, 'carlos@mail.com',              '10000.CB3clV+2Oda76lR8ejA72A==.aPFOsz8jy8+ybItayFnv60sb//9gk9WFkaf3FH735qE=', 'Carlos Mendoza', 'Consumer');
 
 INSERT INTO filming_location (Id, MovieId, PlaceName, City, Country, LocationType, ShootingStartDate, ShootingEndDate, SceneDescription) VALUES
 (1, 1, 'Filmways Studios',          'Nueva York',          'Estados Unidos', 'Estudio',  '1971-03-29', '1971-06-30', 'Interiores de la casa Corleone y la oficina de Don Vito'),
