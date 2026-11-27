@@ -63,5 +63,54 @@ namespace SistemaPeliculas.Core.Helpers
             return category.Contains("Actor", StringComparison.OrdinalIgnoreCase)
                 || category.Contains("Actriz", StringComparison.OrdinalIgnoreCase);
         }
+
+        /// <summary>
+        /// Convierte la duración de una película con formato "#h #m" (ej: "2h 55m") a minutos (175).
+        /// Devuelve null si el texto no tiene un formato válido.
+        /// </summary>
+        public static int? ConvertirDuracionPeliculaAMinutos(string? length)
+        {
+            if (string.IsNullOrWhiteSpace(length)) return null;
+
+            int total = 0;
+            var partes = length.Trim().ToLower().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var parte in partes)
+            {
+                // Cada parte termina en "h" (horas) o "m" (minutos)
+                if (!int.TryParse(parte.Substring(0, parte.Length - 1), out int valor) || valor < 0)
+                    return null;
+
+                if (parte.EndsWith("h"))
+                    total += valor * 60;
+                else if (parte.EndsWith("m"))
+                    total += valor;
+                else
+                    return null;
+            }
+
+            return total;
+        }
+
+        /// <summary>
+        /// Convierte la duración de una canción con formato "m:ss" (ej: "3:38") a segundos (218).
+        /// Devuelve null si el texto no tiene un formato válido.
+        /// </summary>
+        public static int? ConvertirDuracionCancionASegundos(string? duration)
+        {
+            if (string.IsNullOrWhiteSpace(duration)) return null;
+
+            var partes = duration.Trim().Split(':');
+            if (partes.Length != 2 || partes[1].Length != 2)
+                return null;
+
+            if (!int.TryParse(partes[0], out int minutos) || minutos < 0)
+                return null;
+
+            if (!int.TryParse(partes[1], out int segundos) || segundos < 0 || segundos > 59)
+                return null;
+
+            return minutos * 60 + segundos;
+        }
     }
 }

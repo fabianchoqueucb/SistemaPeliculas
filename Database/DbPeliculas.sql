@@ -113,6 +113,21 @@ CREATE TABLE award (
   CONSTRAINT FK_Award_Actor FOREIGN KEY (ActorId) REFERENCES actor(Id) ON DELETE CASCADE
 );
 
+-- Banda sonora: canciones que suenan en cada película y en qué minuto aparecen
+CREATE TABLE soundtrack (
+  Id               INT          NOT NULL AUTO_INCREMENT,
+  MovieId          INT          NOT NULL,
+  SongTitle        VARCHAR(150) NOT NULL,
+  Artist           VARCHAR(100) NOT NULL,
+  Composer         VARCHAR(100) NOT NULL,
+  Duration         VARCHAR(10)  NOT NULL,         -- formato "m:ss"
+  AppearanceMinute INT          NOT NULL,         -- minuto de la película en que suena
+  TrackType        VARCHAR(20)  NOT NULL,         -- Original | Licenciada
+  PRIMARY KEY (Id),
+  UNIQUE KEY UK_Soundtrack_Movie_Song_Artist (MovieId, SongTitle, Artist),
+  CONSTRAINT FK_Soundtrack_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE CASCADE
+);
+
 -- ---------------------------------------------------------------------
 -- Datos semilla (al menos un usuario por rol)
 -- Contraseñas de prueba: moderador = Moderador.2026 | usuarios = Usuario.2026
@@ -162,6 +177,16 @@ INSERT INTO award (Id, AwardName, Category, Year, MovieId, ActorId, Result) VALU
 (5, 'Óscar',        'Mejor Guion Original',    1996, 2, NULL, 'Nominado'),
 (6, 'Palma de Oro', 'Mejor Película',          2019, 3, NULL, 'Ganador'),
 (7, 'Óscar',        'Mejor Película',          2020, 3, NULL, 'Ganador');
+
+INSERT INTO soundtrack (Id, MovieId, SongTitle, Artist, Composer, Duration, AppearanceMinute, TrackType) VALUES
+(1, 1, 'The Godfather Waltz',        'Nino Rota',      'Nino Rota',       '3:38', 1,   'Original'),
+(2, 1, 'Luna Mezz''o Mare',          'Carlo Savina',   'Paolo Citorello', '2:45', 15,  'Licenciada'),
+(3, 1, 'Speak Softly Love',          'Nino Rota',      'Nino Rota',       '3:10', 75,  'Original'),
+(4, 2, 'You''ve Got a Friend in Me', 'Randy Newman',   'Randy Newman',    '2:04', 1,   'Original'),
+(5, 2, 'Strange Things',             'Randy Newman',   'Randy Newman',    '4:00', 20,  'Original'),
+(6, 2, 'I Will Go Sailing No More',  'Randy Newman',   'Randy Newman',    '2:58', 52,  'Original'),
+(7, 3, 'Belt of Faith',              'Jung Jae-il',    'Jung Jae-il',     '3:41', 40,  'Original'),
+(8, 3, 'In Ginocchio da Te',         'Gianni Morandi', 'Bruno Zambrini',  '2:43', 106, 'Licenciada');
 
 -- ---------------------------------------------------------------------
 -- Usuario de conexión para la API (el mismo en la PC de todo el grupo)

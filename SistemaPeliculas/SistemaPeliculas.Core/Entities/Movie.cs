@@ -12,5 +12,6 @@ namespace SistemaPeliculas.Core.Entities
         public virtual ICollection<Watchlist> Watchlists { get; set; } = new List<Watchlist>();
         public virtual ICollection<MovieCast> MovieCasts { get; set; } = new List<MovieCast>();
         public virtual ICollection<Award> Awards { get; set; } = new List<Award>();
+        public virtual ICollection<Soundtrack> Soundtracks { get; set; } = new List<Soundtrack>();
     }
 }

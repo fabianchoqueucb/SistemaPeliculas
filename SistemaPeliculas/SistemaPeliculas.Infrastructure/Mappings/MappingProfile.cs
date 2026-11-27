@@ -58,6 +58,12 @@ namespace SistemaPeliculas.Infrastructure.Mappings
             CreateMap<AwardDto, Award>()
                 .ForMember(d => d.Movie, o => o.Ignore())
                 .ForMember(d => d.Actor, o => o.Ignore());
+
+            CreateMap<Soundtrack, SoundtrackDto>()
+                .ForMember(d => d.MovieTitle, o => o.MapFrom(s => s.Movie != null ? s.Movie.Title : null));
+
+            CreateMap<SoundtrackDto, Soundtrack>()
+                .ForMember(d => d.Movie, o => o.Ignore());
         }
     }
 }

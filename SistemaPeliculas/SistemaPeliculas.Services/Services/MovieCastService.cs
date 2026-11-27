@@ -62,6 +62,11 @@ namespace SistemaPeliculas.Services.Services
             if (existing == null)
                 throw new BusinessException("El registro de reparto no existe", HttpStatusCode.NotFound);
 
+            //6. Si el actor tiene un premio de actuación por esa película (Nominado o Ganador),
+            //   no se puede cambiar el actor ni la película del registro
+            if (existing.ActorId != movieCast.ActorId || existing.MovieId != movieCast.MovieId)
+                await ValidarSinPremioActuacion(existing);
+
             // La regla 2 (actor activo) solo se revisa si se cambia el actor,
             // para poder corregir el personaje de un actor que ya se retiró
             await ValidarReglasReparto(movieCast, validarActorActivo: existing.ActorId != movieCast.ActorId);
@@ -85,13 +90,20 @@ namespace SistemaPeliculas.Services.Services
 
             //6. No se puede eliminar del reparto a un actor que tenga un premio de actuación
             //   por esa película (cuenta tanto Nominado como Ganador)
-            var premiosActor = await _unitOfWork.AwardRepository
-                .GetByMovieAndActorAsync(movieCast.MovieId, movieCast.ActorId);
-            if (premiosActor.Any(x => Procesos.EsCategoriaActuacion(x.Category)))
-                throw new BusinessException("No se puede eliminar del reparto a un actor con un premio de actuación por esta película");
+            await ValidarSinPremioActuacion(movieCast);
 
             await _unitOfWork.MovieCastRepository.Delete(id);
             await _unitOfWork.SaveChangesAsync();
+        }
+
+        //6. No se puede eliminar ni cambiar el actor o la película de un registro de reparto
+        //   cuyo actor tiene un premio de actuación (Nominado o Ganador) por esa película
+        private async Task ValidarSinPremioActuacion(MovieCast movieCast)
+        {
+            var premiosActor = await _unitOfWork.AwardRepository
+                .GetByMovieAndActorAsync(movieCast.MovieId, movieCast.ActorId);
+            if (premiosActor.Any(x => Procesos.EsCategoriaActuacion(x.Category)))
+                throw new BusinessException("No se puede eliminar ni cambiar el actor o la película de un registro de reparto cuyo actor tiene un premio de actuación por esta película");
         }
 
         private async Task ValidarReglasReparto(MovieCast movieCast, bool validarActorActivo)

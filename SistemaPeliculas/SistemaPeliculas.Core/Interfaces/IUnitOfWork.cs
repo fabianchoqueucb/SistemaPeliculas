@@ -10,6 +10,7 @@ namespace SistemaPeliculas.Core.Interfaces
         IWatchlistRepository WatchlistRepository { get; }
         IMovieCastRepository MovieCastRepository { get; }
         IAwardRepository AwardRepository { get; }
+        ISoundtrackRepository SoundtrackRepository { get; }
         IBaseRepository<User> UserRepository { get; }
         IBaseRepository<Comment> CommentRepository { get; }
 
