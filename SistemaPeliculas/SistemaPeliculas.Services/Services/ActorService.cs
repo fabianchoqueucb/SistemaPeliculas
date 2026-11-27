@@ -2,58 +2,72 @@ using System.Net;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Exceptions;
 using SistemaPeliculas.Core.Interfaces;
+using SistemaPeliculas.Core.QueryFilters;
 using SistemaPeliculas.Services.Interfaces;
 
 namespace SistemaPeliculas.Services.Services
 {
     public class ActorService : IActorService
     {
-        private readonly IActorRepository _actorRepository;
-        private readonly IBaseRepository<Movie> _movieRepository;
+        public readonly IUnitOfWork _unitOfWork;
 
-        public ActorService(IActorRepository actorRepository, IBaseRepository<Movie> movieRepository)
+        public ActorService(IUnitOfWork unitOfWork)
         {
-            _actorRepository = actorRepository;
-            _movieRepository = movieRepository;
+            _unitOfWork = unitOfWork;
         }
 
-        public async Task<IEnumerable<Actor>> GetActorsAsync(string? name = null, int? movieId = null)
+        public async Task<IEnumerable<Actor>> GetActorsAsync(ActorQueryFilters? filters)
         {
-            return await _actorRepository.GetActorsAsync(name, movieId);
+            var actors = await _unitOfWork.ActorRepository.GetActorsWithMovieAsync();
+
+            if (!string.IsNullOrWhiteSpace(filters.Name))
+            {
+                actors = actors.Where(x =>
+                    x.FirstName.ToLower().Contains(filters.Name.ToLower()) ||
+                    x.LastName.ToLower().Contains(filters.Name.ToLower()));
+            }
+            if (filters.MovieId != null && filters.MovieId > 0)
+            {
+                actors = actors.Where(x => x.MovieId == filters.MovieId);
+            }
+
+            return actors;
         }
 
         public async Task<Actor?> GetActorByIdAsync(int id)
         {
-            return await _actorRepository.GetActorWithDetailsAsync(id);
+            return await _unitOfWork.ActorRepository.GetActorWithDetailsAsync(id);
         }
 
         public async Task InsertActor(Actor actor)
         {
-            // Regla de negocio: Si se asocia a una película, el MovieId debe existir
+            //1. Si se asocia a una película, el MovieId debe existir
             if (actor.MovieId.HasValue && actor.MovieId.Value > 0)
             {
-                var movie = await _movieRepository.GetById(actor.MovieId.Value);
+                var movie = await _unitOfWork.MovieRepository.GetById(actor.MovieId.Value);
                 if (movie == null)
                 {
                     throw new BusinessException("La película especificada no existe");
                 }
             }
 
-            await _actorRepository.Add(actor);
+            await _unitOfWork.ActorRepository.Add(actor);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateActor(Actor actor)
         {
-            var existingActor = await _actorRepository.GetById(actor.Id);
+            //1. El actor debe existir
+            var existingActor = await _unitOfWork.ActorRepository.GetById(actor.Id);
             if (existingActor == null)
             {
                 throw new BusinessException("El actor no existe");
             }
 
-            // Regla de negocio: Si se asocia a una película, el MovieId debe existir
+            //2. Si se asocia a una película, el MovieId debe existir
             if (actor.MovieId.HasValue && actor.MovieId.Value > 0)
             {
-                var movie = await _movieRepository.GetById(actor.MovieId.Value);
+                var movie = await _unitOfWork.MovieRepository.GetById(actor.MovieId.Value);
                 if (movie == null)
                 {
                     throw new BusinessException("La película especificada no existe");
@@ -68,19 +82,21 @@ namespace SistemaPeliculas.Services.Services
             existingActor.MovieId = actor.MovieId;
             existingActor.IsActive = actor.IsActive;
 
-            await _actorRepository.Update(existingActor);
+            await _unitOfWork.ActorRepository.Update(existingActor);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteActor(int id)
         {
-            var actor = await _actorRepository.GetById(id);
+            //1. El actor debe existir
+            var actor = await _unitOfWork.ActorRepository.GetById(id);
             if (actor == null)
             {
                 throw new BusinessException("El actor no existe", HttpStatusCode.NotFound);
             }
 
-            await _actorRepository.Delete(id);
+            await _unitOfWork.ActorRepository.Delete(id);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }
-

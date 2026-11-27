@@ -4,6 +4,7 @@ using SistemaPeliculas.Api.Response;
 using SistemaPeliculas.Core.DTOs;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Exceptions;
+using SistemaPeliculas.Core.QueryFilters;
 using SistemaPeliculas.Services.Interfaces;
 using SistemaPeliculas.Services.Validators;
 
@@ -31,9 +32,9 @@ namespace SistemaPeliculas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetActors([FromQuery] string? name, [FromQuery] int? movieId)
+        public async Task<IActionResult> GetActors([FromQuery] ActorQueryFilters? filters)
         {
-            var actors = await _actorService.GetActorsAsync(name, movieId);
+            var actors = await _actorService.GetActorsAsync(filters);
             var actorDtos = _mapper.Map<IEnumerable<ActorDto>>(actors);
             var response = new ApiResponse<IEnumerable<ActorDto>>(actorDtos);
             return Ok(response);

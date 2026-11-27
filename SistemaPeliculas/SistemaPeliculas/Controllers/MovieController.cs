@@ -4,6 +4,7 @@ using SistemaPeliculas.Api.Response;
 using SistemaPeliculas.Core.DTOs;
 using SistemaPeliculas.Core.Entities;
 using SistemaPeliculas.Core.Exceptions;
+using SistemaPeliculas.Core.QueryFilters;
 using SistemaPeliculas.Services.Interfaces;
 using SistemaPeliculas.Services.Validators;
 
@@ -29,9 +30,9 @@ namespace SistemaPeliculas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetMovies([FromQuery] string? title, [FromQuery] string? genre)
+        public async Task<IActionResult> GetMovies([FromQuery] MovieQueryFilters? filters)
         {
-            var movies = await _movieService.GetAllMoviesAsync(title, genre);
+            var movies = await _movieService.GetAllMoviesAsync(filters);
             var movieDtos = _mapper.Map<IEnumerable<MovieDto>>(movies);
             var response = new ApiResponse<IEnumerable<MovieDto>>(movieDtos);
             return Ok(response);

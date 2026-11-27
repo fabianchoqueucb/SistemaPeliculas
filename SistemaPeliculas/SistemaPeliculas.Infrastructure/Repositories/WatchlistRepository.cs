@@ -13,7 +13,7 @@ namespace SistemaPeliculas.Infrastructure.Repositories
 
         public async Task<IEnumerable<Watchlist>> GetByUserIdAsync(int userId)
         {
-            return await _context.Watchlists
+            return await _entities
                 .Include(w => w.Movie)
                 .Include(w => w.User)
                 .Where(w => w.UserId == userId)
@@ -22,17 +22,16 @@ namespace SistemaPeliculas.Infrastructure.Repositories
 
         public async Task<bool> ExistsAsync(int userId, int movieId)
         {
-            return await _context.Watchlists
+            return await _entities
                 .AnyAsync(w => w.UserId == userId && w.MovieId == movieId);
         }
 
         public async Task<Watchlist?> GetByIdWithDetailsAsync(int id)
         {
-            return await _context.Watchlists
+            return await _entities
                 .Include(w => w.Movie)
                 .Include(w => w.User)
                 .FirstOrDefaultAsync(w => w.Id == id);
         }
     }
 }
-

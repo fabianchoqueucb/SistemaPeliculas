@@ -7,8 +7,8 @@ namespace SistemaPeliculas.Infrastructure.Repositories
 {
     public class BaseRepository<T> : IBaseRepository<T> where T : BaseEntity
     {
-        protected readonly PeliculasContext _context;
-        protected readonly DbSet<T> _entities;
+        private readonly PeliculasContext _context; //Base de datos
+        protected readonly DbSet<T> _entities; //Tablas
 
         public BaseRepository(PeliculasContext context)
         {
@@ -28,14 +28,14 @@ namespace SistemaPeliculas.Infrastructure.Repositories
 
         public async Task Add(T entity)
         {
-            await _entities.AddAsync(entity);
-            await _context.SaveChangesAsync();
+            await _entities.AddAsync(entity); //Insert
+            //El SaveChanges lo controla el UnitOfWork
         }
 
         public async Task Update(T entity)
         {
             _entities.Update(entity);
-            await _context.SaveChangesAsync();
+            //El SaveChanges lo controla el UnitOfWork
         }
 
         public async Task Delete(int id)
@@ -44,8 +44,8 @@ namespace SistemaPeliculas.Infrastructure.Repositories
             if (entity != null)
             {
                 _entities.Remove(entity);
-                await _context.SaveChangesAsync();
             }
+            //El SaveChanges lo controla el UnitOfWork
         }
     }
 }

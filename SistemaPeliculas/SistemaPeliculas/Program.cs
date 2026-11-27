@@ -23,13 +23,15 @@ namespace SistemaPeliculas
             #endregion
 
             // Inyección de dependencias - Repositorio Genérico y Específicos
+            // (Los repositorios ahora se obtienen desde el UnitOfWork)
+            //builder.Services.AddTransient<IMovieRepository, MovieRepository>();
+            //builder.Services.AddTransient<IReviewRepository, ReviewRepository>();
+            //builder.Services.AddTransient<IUserRepository, UserRepository>();
+            //builder.Services.AddTransient<IActorRepository, ActorRepository>();
+            //builder.Services.AddTransient<IWatchlistRepository, WatchlistRepository>();
+            builder.Services.AddTransient<ICommentRepository, CommentRepository>(); // lo usa CommentController directamente
             builder.Services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
-            builder.Services.AddTransient<IMovieRepository, MovieRepository>();
-            builder.Services.AddTransient<IReviewRepository, ReviewRepository>();
-            builder.Services.AddTransient<ICommentRepository, CommentRepository>();
-            builder.Services.AddTransient<IUserRepository, UserRepository>();
-            builder.Services.AddTransient<IActorRepository, ActorRepository>();
-            builder.Services.AddTransient<IWatchlistRepository, WatchlistRepository>();
+            builder.Services.AddTransient<IUnitOfWork, UnitOfWork>();
 
             // Inyección de dependencias - Capa de Servicios
             builder.Services.AddTransient<IMovieService, MovieService>();
@@ -52,6 +54,7 @@ namespace SistemaPeliculas
             builder.Services.AddScoped<CrearMovieDtoValidator>();
             builder.Services.AddScoped<ActualizarMovieDtoValidator>();
             builder.Services.AddScoped<CrearReviewDtoValidator>();
+            builder.Services.AddScoped<ActualizarReviewDtoValidator>();
             builder.Services.AddScoped<CrearActorDtoValidator>();
             builder.Services.AddScoped<ActualizarActorDtoValidator>();
             builder.Services.AddScoped<CrearWatchlistDtoValidator>();

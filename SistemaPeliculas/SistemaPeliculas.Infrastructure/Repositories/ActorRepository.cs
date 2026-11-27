@@ -11,29 +11,16 @@ namespace SistemaPeliculas.Infrastructure.Repositories
         {
         }
 
-        public async Task<IEnumerable<Actor>> GetActorsAsync(string? name = null, int? movieId = null)
+        public async Task<IEnumerable<Actor>> GetActorsWithMovieAsync()
         {
-            var query = _context.Actors.Include(a => a.Movie).AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(name))
-            {
-                query = query.Where(a => a.FirstName.Contains(name) || a.LastName.Contains(name));
-            }
-
-            if (movieId.HasValue && movieId.Value > 0)
-            {
-                query = query.Where(a => a.MovieId == movieId.Value);
-            }
-
-            return await query.ToListAsync();
+            return await _entities.Include(a => a.Movie).ToListAsync();
         }
 
         public async Task<Actor?> GetActorWithDetailsAsync(int id)
         {
-            return await _context.Actors
+            return await _entities
                 .Include(a => a.Movie)
                 .FirstOrDefaultAsync(a => a.Id == id);
         }
     }
 }
-
