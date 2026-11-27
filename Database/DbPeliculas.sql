@@ -84,6 +84,21 @@ CREATE TABLE watchlist (
   CONSTRAINT FK_Watchlist_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id)   ON DELETE CASCADE
 );
 
+-- Reparto: participación de un actor en una película (qué personaje hizo)
+CREATE TABLE movie_cast (
+  Id            INT          NOT NULL AUTO_INCREMENT,
+  MovieId       INT          NOT NULL,
+  ActorId       INT          NOT NULL,
+  CharacterName VARCHAR(100) NOT NULL,           -- personaje
+  CastRole      VARCHAR(20)  NOT NULL,           -- Principal | Secundario | Cameo
+  CreditOrder   INT          NOT NULL,           -- orden en los créditos (mayor a 0)
+  PRIMARY KEY (Id),
+  UNIQUE KEY UK_MovieCast_Movie_Actor (MovieId, ActorId),
+  UNIQUE KEY UK_MovieCast_Movie_CreditOrder (MovieId, CreditOrder),
+  CONSTRAINT FK_MovieCast_Movie FOREIGN KEY (MovieId) REFERENCES movie(Id) ON DELETE CASCADE,
+  CONSTRAINT FK_MovieCast_Actor FOREIGN KEY (ActorId) REFERENCES actor(Id) ON DELETE CASCADE
+);
+
 -- ---------------------------------------------------------------------
 -- Datos semilla (al menos un usuario por rol)
 -- Contraseñas de prueba: moderador = Moderador.2026 | usuarios = Usuario.2026
@@ -118,6 +133,12 @@ INSERT INTO watchlist (Id, UserId, MovieId, DateAdded) VALUES
 (1, 2, 1, '2026-10-20 14:00:00'),
 (2, 2, 2, '2026-10-21 16:30:00'),
 (3, 3, 3, '2026-10-22 19:15:00');
+
+INSERT INTO movie_cast (Id, MovieId, ActorId, CharacterName, CastRole, CreditOrder) VALUES
+(1, 1, 1, 'Vito Corleone',    'Principal', 1),
+(2, 1, 2, 'Michael Corleone', 'Principal', 2),
+(3, 2, 3, 'Woody',            'Principal', 1),
+(4, 3, 4, 'Kim Ki-taek',      'Principal', 1);
 
 -- ---------------------------------------------------------------------
 -- Usuario de conexión para la API (el mismo en la PC de todo el grupo)

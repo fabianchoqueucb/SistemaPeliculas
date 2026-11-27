@@ -11,6 +11,7 @@ namespace SistemaPeliculas.Infrastructure.Repositories
         public readonly IReviewRepository? _reviewRepository;
         public readonly IActorRepository? _actorRepository;
         public readonly IWatchlistRepository? _watchlistRepository;
+        public readonly IMovieCastRepository? _movieCastRepository;
         public readonly IBaseRepository<User>? _userRepository;
         public readonly IBaseRepository<Comment>? _commentRepository;
 
@@ -30,6 +31,9 @@ namespace SistemaPeliculas.Infrastructure.Repositories
 
         public IWatchlistRepository WatchlistRepository =>
             _watchlistRepository ?? new WatchlistRepository(_context);
+
+        public IMovieCastRepository MovieCastRepository =>
+            _movieCastRepository ?? new MovieCastRepository(_context);
 
         public IBaseRepository<User> UserRepository =>
             _userRepository ?? new BaseRepository<User>(_context);

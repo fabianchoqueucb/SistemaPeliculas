@@ -16,6 +16,7 @@ namespace SistemaPeliculas.Infrastructure.Data
         public virtual DbSet<Comment> Comments { get; set; } = null!;
         public virtual DbSet<Actor> Actors { get; set; } = null!;
         public virtual DbSet<Watchlist> Watchlists { get; set; } = null!;
+        public virtual DbSet<MovieCast> MovieCasts { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -10,6 +10,8 @@ namespace SistemaPeliculas.Core.Entities
         public bool IsActive { get; set; } = true;
 
         public virtual Movie? Movie { get; set; }
+
+        public virtual ICollection<MovieCast> MovieCasts { get; set; } = new List<MovieCast>();
     }
 }
 

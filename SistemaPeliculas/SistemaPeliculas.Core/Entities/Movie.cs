@@ -10,5 +10,6 @@ namespace SistemaPeliculas.Core.Entities
         public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
         public virtual ICollection<Actor> Actors { get; set; } = new List<Actor>();
         public virtual ICollection<Watchlist> Watchlists { get; set; } = new List<Watchlist>();
+        public virtual ICollection<MovieCast> MovieCasts { get; set; } = new List<MovieCast>();
     }
 }
