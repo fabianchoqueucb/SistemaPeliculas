@@ -1,13 +1,163 @@
 @host = http://localhost:5093
 
-### 1. Consultar catálogo de películas
+# CÓMO USAR ESTE ARCHIVO
+# 1. Ejecutar Database/DbPeliculas.sql (los ids de los ejemplos suponen una base recién creada
+#    y que las peticiones se ejecutan de arriba hacia abajo).
+# 2. Levantar la API:  dotnet run --project SistemaPeliculas --launch-profile http
+# 3. Ejecutar las peticiones 1 y 2, copiar el "token" de cada respuesta y pegarlo aquí abajo.
+#    El token dura 30 minutos.
+@token = PEGA_AQUI_EL_TOKEN_DE_ANA
+@tokenConsumer = PEGA_AQUI_EL_TOKEN_DE_CARLOS
+
+### =====================================================================
+### LOGIN (JWT)
+### =====================================================================
+
+### 1. Login como Administrator (Ana) (esperado 200)
+POST {{host}}/api/token
+Content-Type: application/json
+
+{
+  "user": "ana.moderadora@peliculas.com",
+  "password": "Moderador.2026"
+}
+
+### 2. Login como Consumer (Carlos) (esperado 200)
+POST {{host}}/api/token
+Content-Type: application/json
+
+{
+  "user": "carlos@mail.com",
+  "password": "Usuario.2026"
+}
+
+### 3. Login con contraseña incorrecta (esperado 401)
+POST {{host}}/api/token
+Content-Type: application/json
+
+{
+  "user": "carlos@mail.com",
+  "password": "mala"
+}
+
+### 4. Login con un usuario que no existe (esperado 401)
+POST {{host}}/api/token
+Content-Type: application/json
+
+{
+  "user": "nadie@mail.com",
+  "password": "x"
+}
+
+### 4b. Login sin contraseña (esperado 401)
+POST {{host}}/api/token
+Content-Type: application/json
+
+{
+  "user": "carlos@mail.com"
+}
+
+### 5. Endpoint protegido SIN token (esperado 401)
 GET {{host}}/api/movie
 
-### 2. Consultar película por Id
-GET {{host}}/api/movie/1
+### 6. Endpoint protegido con token (esperado 200)
+GET {{host}}/api/movie
+Authorization: Bearer {{token}}
 
-### 3. Crear nueva película
+### =====================================================================
+### REGISTRO DE USUARIOS (solo Administrator) Y ROLES
+### =====================================================================
+
+### 7. Registrar un usuario (la respuesta no trae la contraseña) (esperado 200)
+POST {{host}}/api/security
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Lucía Vargas",
+  "login": "lucia@mail.com",
+  "password": "Lucia.2026",
+  "role": "Consumer"
+}
+
+### 8. Regla 1: el login no puede repetirse (esperado 400)
+POST {{host}}/api/security
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Otro",
+  "login": "carlos@mail.com",
+  "password": "x.2026",
+  "role": "Consumer"
+}
+
+### 9. Validador: rol que no existe (esperado 400)
+POST {{host}}/api/security
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Otro",
+  "login": "otro@mail.com",
+  "password": "x.2026",
+  "role": "Supervisor"
+}
+
+### 10. Validador: campos obligatorios vacíos (esperado 400)
+POST {{host}}/api/security
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "login": "",
+  "password": "",
+  "role": ""
+}
+
+### 11. Un Consumer no puede registrar usuarios (esperado 403)
+POST {{host}}/api/security
+Authorization: Bearer {{tokenConsumer}}
+Content-Type: application/json
+
+{
+  "name": "Otro",
+  "login": "otro@mail.com",
+  "password": "x.2026",
+  "role": "Consumer"
+}
+
+### 12. TestController con Consumer (esperado 200)
+GET {{host}}/api/test
+Authorization: Bearer {{tokenConsumer}}
+
+### 13. TestController con Administrator (exige Consumer) (esperado 403)
+GET {{host}}/api/test
+Authorization: Bearer {{token}}
+
+### 14. TestController sin token (esperado 401)
+GET {{host}}/api/test
+
+### =====================================================================
+### CASO DE USO: PELÍCULA
+### =====================================================================
+
+### 15. Consultar catálogo (esperado 200)
+GET {{host}}/api/movie
+Authorization: Bearer {{token}}
+
+### 16. Filtrar por título y género (esperado 200)
+GET {{host}}/api/movie?title=padrino&genre=drama
+Authorization: Bearer {{token}}
+
+### 17. Consultar por Id (esperado 200)
+GET {{host}}/api/movie/1
+Authorization: Bearer {{token}}
+
+### 18. Crear película (queda con id 5) (esperado 201)
 POST {{host}}/api/movie
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -19,48 +169,228 @@ Content-Type: application/json
   "genre": "Ciencia ficción"
 }
 
-### 4. Consultar todas las reseñas
+### 19. Actualizar película (esperado 200)
+PUT {{host}}/api/movie/5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 5,
+  "title": "Interestelar (editada)",
+  "description": "Un grupo de exploradores viaja a través de un agujero de gusano.",
+  "releaseDate": "2014-11-07",
+  "length": "2h 49m",
+  "genre": "Ciencia ficción"
+}
+
+### 20. Eliminar película (esperado 204)
+DELETE {{host}}/api/movie/5
+Authorization: Bearer {{token}}
+
+### 21. Regla 1: título repetido (esperado 400)
+POST {{host}}/api/movie
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "title": "El Padrino",
+  "description": "Un grupo de exploradores viaja a través de un agujero de gusano.",
+  "releaseDate": "2014-11-07",
+  "length": "2h 49m",
+  "genre": "Ciencia ficción"
+}
+
+### 22. Regla 2: estreno anterior al 28/12/1895 (esperado 400)
+POST {{host}}/api/movie
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "title": "Antes del cine",
+  "description": "Un grupo de exploradores viaja a través de un agujero de gusano.",
+  "releaseDate": "1890-01-01",
+  "length": "2h 49m",
+  "genre": "Ciencia ficción"
+}
+
+### 23. Regla 3: descripción con palabra prohibida (esperado 400)
+POST {{host}}/api/movie
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "title": "Otra",
+  "description": "Una historia de odio.",
+  "releaseDate": "2014-11-07",
+  "length": "2h 49m",
+  "genre": "Ciencia ficción"
+}
+
+### =====================================================================
+### CASO DE USO: RESEÑA
+### =====================================================================
+
+### 24. Consultar todas (esperado 200)
 GET {{host}}/api/review
+Authorization: Bearer {{token}}
 
-### 5. Consultar reseña por Id
+### 25. Filtrar por usuario y película (esperado 200)
+GET {{host}}/api/review?userId=2&movieId=1
+Authorization: Bearer {{token}}
+
+### 26. Filtrar por fecha (dd-MM-yyyy) (esperado 200)
+GET {{host}}/api/review?date=01-10-2026
+Authorization: Bearer {{token}}
+
+### 27. Consultar por Id (esperado 200)
 GET {{host}}/api/review/1
+Authorization: Bearer {{token}}
 
-### 6. Consultar reseñas de una película
+### 28. Reseñas de una película (esperado 200)
 GET {{host}}/api/review/movie/1
+Authorization: Bearer {{token}}
 
-### 7. Crear nueva reseña
+### 29. Crear reseña (queda con id 4) (esperado 201)
 POST {{host}}/api/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "movieId": 1,
+  "userId": 3,
+  "description": "Una obra maestra.",
+  "grade": 9.5
+}
+
+### 30. Actualizar reseña (la hace su autor) (esperado 200)
+PUT {{host}}/api/review/4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 4,
+  "userId": 3,
+  "grade": 8,
+  "description": "Cambié mi nota."
+}
+
+### 31. Eliminar reseña (esperado 204)
+DELETE {{host}}/api/review/4
+Authorization: Bearer {{token}}
+
+### 32. Regla 1: el usuario no existe (esperado 400)
+POST {{host}}/api/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "movieId": 1,
+  "userId": 99,
+  "description": "Una obra maestra.",
+  "grade": 9.5
+}
+
+### 33. Regla 2: la película no existe (esperado 400)
+POST {{host}}/api/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "movieId": 999,
+  "userId": 3,
+  "description": "Una obra maestra.",
+  "grade": 9.5
+}
+
+### 34. Regla 3: película todavía no estrenada (esperado 400)
+POST {{host}}/api/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "movieId": 4,
+  "userId": 3,
+  "description": "Una obra maestra.",
+  "grade": 9.5
+}
+
+### 35. Regla 4: calificación fuera de 1 a 10 (la frena el validador) (esperado 400)
+POST {{host}}/api/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "movieId": 1,
+  "userId": 3,
+  "description": "Una obra maestra.",
+  "grade": 15
+}
+
+### 36. Regla 5: texto con palabra inapropiada (esperado 400)
+POST {{host}}/api/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "movieId": 3,
+  "userId": 3,
+  "description": "Es una basura.",
+  "grade": 9.5
+}
+
+### 37. Regla 6: el usuario ya reseñó esa película (esperado 400)
+POST {{host}}/api/review
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "id": 0,
   "movieId": 1,
   "userId": 2,
-  "description": "Una obra maestra absoluta, recomendada.",
+  "description": "Una obra maestra.",
   "grade": 9.5
 }
 
-### 8. Consultar comentarios
-GET {{host}}/api/comment
+### 38. Regla al actualizar: solo el autor puede editar (esperado 403)
+PUT {{host}}/api/review/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 1,
+  "userId": 3,
+  "grade": 5,
+  "description": "No es mía."
+}
 
 ### =====================================================================
-### CASO DE USO 1: Gestión de Elenco y Personal (Actores)
+### CASO DE USO: ACTOR
 ### =====================================================================
 
-### 9. Consultar todos los actores
+### 39. Consultar actores (esperado 200)
 GET {{host}}/api/actors
+Authorization: Bearer {{token}}
 
-### 10. Consultar actores filtrando por nombre
-GET {{host}}/api/actors?name=Brando
+### 40. Filtrar por nombre (esperado 200)
+GET {{host}}/api/actors?name=pacino
+Authorization: Bearer {{token}}
 
-### 11. Consultar los actores de una película (ahora es el reparto)
-GET {{host}}/api/moviecast?movieId=1
-
-### 12. Consultar biografía de actor por Id
+### 41. Consultar por Id (esperado 200)
 GET {{host}}/api/actors/1
+Authorization: Bearer {{token}}
 
-### 13. Registrar nuevo actor (para asociarlo a una película se usa POST /api/moviecast)
+### 42. Registrar actor (queda con id 5) (esperado 201)
 POST {{host}}/api/actors
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -72,28 +402,71 @@ Content-Type: application/json
   "isActive": true
 }
 
-### 14. Actualizar datos de un actor
-PUT {{host}}/api/actors/1
+### 43. Actualizar actor (esperado 200)
+PUT {{host}}/api/actors/5
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "id": 1,
-  "firstName": "Marlon",
-  "lastName": "Brando Jr.",
-  "email": "marlon.brando@hollywood.com",
-  "dateOfBirth": "1924-04-03",
+  "id": 5,
+  "firstName": "Robert",
+  "lastName": "Duvall",
+  "email": "r.duvall@hollywood.com",
+  "dateOfBirth": "1931-01-05",
   "isActive": true
 }
 
+### 44. Eliminar actor sin premios (esperado 204)
+DELETE {{host}}/api/actors/5
+Authorization: Bearer {{token}}
+
+### 45. Validador: nombre vacío y correo inválido (esperado 400)
+POST {{host}}/api/actors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "firstName": "",
+  "lastName": "Duvall",
+  "email": "no-es-correo",
+  "dateOfBirth": "1931-01-05",
+  "isActive": true
+}
+
+### 46. Regla 1: actualizar un actor que no existe (esperado 400)
+PUT {{host}}/api/actors/999
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 999,
+  "firstName": "Robert",
+  "lastName": "Duvall",
+  "email": "robert.duvall@hollywood.com",
+  "dateOfBirth": "1931-01-05",
+  "isActive": true
+}
+
+### 47. Regla 1: eliminar un actor que no existe (esperado 404)
+DELETE {{host}}/api/actors/999
+Authorization: Bearer {{token}}
+
+### 48. Regla 2: no se elimina un actor con premios de actuación (esperado 400)
+DELETE {{host}}/api/actors/1
+Authorization: Bearer {{token}}
+
 ### =====================================================================
-### CASO DE USO 2: Listas de Seguimiento (Watchlists / Favoritos)
+### CASO DE USO: LISTA DE SEGUIMIENTO
 ### =====================================================================
 
-### 15. Consultar películas en watchlist de un usuario (UserId = 2)
+### 49. Consultar la lista de un usuario (esperado 200)
 GET {{host}}/api/watchlists/user/2
+Authorization: Bearer {{token}}
 
-### 16. Agregar película a la lista de seguimiento del usuario
+### 50. Agregar película (queda con id 4) (esperado 201)
 POST {{host}}/api/watchlists
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -101,5 +474,811 @@ Content-Type: application/json
   "movieId": 1
 }
 
-### 17. Quitar película de la lista de seguimiento por Id
-DELETE {{host}}/api/watchlists/1
+### 51. Quitar película (esperado 204)
+DELETE {{host}}/api/watchlists/4
+Authorization: Bearer {{token}}
+
+### 52. Regla 1: el usuario no existe (esperado 400)
+POST {{host}}/api/watchlists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "userId": 99,
+  "movieId": 1
+}
+
+### 53. Regla 2: la película no existe (esperado 400)
+POST {{host}}/api/watchlists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "userId": 3,
+  "movieId": 999
+}
+
+### 54. Regla 3: película repetida en la lista (esperado 400)
+POST {{host}}/api/watchlists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "movieId": 1
+}
+
+### 55. Consultar la lista de un usuario que no existe (esperado 400)
+GET {{host}}/api/watchlists/user/99
+Authorization: Bearer {{token}}
+
+### 56. Quitar un registro que no existe (esperado 404)
+DELETE {{host}}/api/watchlists/999
+Authorization: Bearer {{token}}
+
+### =====================================================================
+### COMENTARIOS (sin [Authorize]: no es uno de los casos de uso)
+### =====================================================================
+
+### 57. Consultar comentarios (esperado 200)
+GET {{host}}/api/comment
+
+### 58. Crear comentario (queda con id 2) (esperado 201)
+POST {{host}}/api/comment
+Content-Type: application/json
+
+{
+  "reviewId": 1,
+  "userId": 2,
+  "description": "Muy buena reseña.",
+  "date": "2026-11-27T10:00:00",
+  "isActive": true
+}
+
+### 59. Actualizar comentario (esperado 204)
+PUT {{host}}/api/comment
+Content-Type: application/json
+
+{
+  "id": 2,
+  "reviewId": 1,
+  "userId": 2,
+  "description": "Editado.",
+  "date": "2026-11-27T10:00:00",
+  "isActive": true
+}
+
+### 60. Eliminar comentario (esperado 204)
+DELETE {{host}}/api/comment
+Content-Type: application/json
+
+{
+  "id": 2,
+  "reviewId": 1,
+  "userId": 2,
+  "description": "Editado.",
+  "date": "2026-11-27T10:00:00",
+  "isActive": true
+}
+
+### =====================================================================
+### CASO DE USO NUEVO: REPARTO (MovieCast)
+### =====================================================================
+
+### 61. Consultar reparto (esperado 200)
+GET {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+
+### 62. Reparto de una película (ordenado por créditos) (esperado 200)
+GET {{host}}/api/moviecast?movieId=1
+Authorization: Bearer {{token}}
+
+### 63. Filtrar por actor y por rol (esperado 200)
+GET {{host}}/api/moviecast?actorId=1&castRole=Principal
+Authorization: Bearer {{token}}
+
+### 64. Consultar por Id (esperado 200)
+GET {{host}}/api/moviecast/1
+Authorization: Bearer {{token}}
+
+### 65. Agregar al reparto (queda con id 5) (esperado 201)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 3,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 9
+}
+
+### 66. Actualizar (esperado 200)
+PUT {{host}}/api/moviecast/5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 5,
+  "movieId": 1,
+  "actorId": 3,
+  "characterName": "Padrino de la boda",
+  "castRole": "Cameo",
+  "creditOrder": 9
+}
+
+### 67. Eliminar (esperado 204)
+DELETE {{host}}/api/moviecast/5
+Authorization: Bearer {{token}}
+
+### 68. Regla 1: la película no existe (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 999,
+  "actorId": 3,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 9
+}
+
+### 69. Regla 1: el actor no existe (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 999,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 9
+}
+
+### 70. Preparación: crear un actor inactivo (queda con id 6) (esperado 201)
+POST {{host}}/api/actors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "firstName": "Actor",
+  "lastName": "Retirado",
+  "email": "retirado@mail.com",
+  "dateOfBirth": "1931-01-05",
+  "isActive": false
+}
+
+### 71. Regla 2: el actor no está activo (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 6,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 9
+}
+
+### 72. Regla 3: el actor ya está en esa película (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 2,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 9
+}
+
+### 73. Regla 5: orden de créditos repetido (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 3,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 1
+}
+
+### 74. Regla 5: orden de créditos en 0 (lo frena el validador) (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 3,
+  "characterName": "Invitado a la boda",
+  "castRole": "Cameo",
+  "creditOrder": 0
+}
+
+### 75. Regla 6: no se elimina a un actor con premio de actuación (esperado 400)
+DELETE {{host}}/api/moviecast/1
+Authorization: Bearer {{token}}
+
+### 76. Regla 6: tampoco se le puede cambiar el actor (esperado 400)
+PUT {{host}}/api/moviecast/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 1,
+  "movieId": 1,
+  "actorId": 3,
+  "characterName": "Vito Corleone",
+  "castRole": "Principal",
+  "creditOrder": 1
+}
+
+### 77. Preparación regla 4: crear actor (queda con id 7) (esperado 201)
+POST {{host}}/api/actors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "firstName": "Diane",
+  "lastName": "Keaton",
+  "email": "diane@mail.com",
+  "dateOfBirth": "1931-01-05",
+  "isActive": true
+}
+
+### 78. Preparación regla 4: crear actor (queda con id 8) (esperado 201)
+POST {{host}}/api/actors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "firstName": "James",
+  "lastName": "Caan",
+  "email": "james@mail.com",
+  "dateOfBirth": "1931-01-05",
+  "isActive": true
+}
+
+### 79. Preparación regla 4: crear actor (queda con id 9) (esperado 201)
+POST {{host}}/api/actors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "firstName": "John",
+  "lastName": "Cazale",
+  "email": "john@mail.com",
+  "dateOfBirth": "1931-01-05",
+  "isActive": true
+}
+
+### 80. Preparación regla 4: crear actor (queda con id 10) (esperado 201)
+POST {{host}}/api/actors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 0,
+  "firstName": "Talia",
+  "lastName": "Shire",
+  "email": "talia@mail.com",
+  "dateOfBirth": "1931-01-05",
+  "isActive": true
+}
+
+### 81. Preparación regla 4: actor 7 como Principal (esperado 201)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 7,
+  "characterName": "Personaje 7",
+  "castRole": "Principal",
+  "creditOrder": 3
+}
+
+### 82. Preparación regla 4: actor 8 como Principal (esperado 201)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 8,
+  "characterName": "Personaje 8",
+  "castRole": "Principal",
+  "creditOrder": 4
+}
+
+### 83. Preparación regla 4: actor 9 como Principal (esperado 201)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 9,
+  "characterName": "Personaje 9",
+  "castRole": "Principal",
+  "creditOrder": 5
+}
+
+### 84. Regla 4: máximo 5 actores Principal (este sería el sexto) (esperado 400)
+POST {{host}}/api/moviecast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "actorId": 10,
+  "characterName": "Connie Corleone",
+  "castRole": "Principal",
+  "creditOrder": 6
+}
+
+### =====================================================================
+### CASO DE USO NUEVO: PREMIOS (Award)
+### =====================================================================
+
+### 85. Consultar premios (esperado 200)
+GET {{host}}/api/award
+Authorization: Bearer {{token}}
+
+### 86. Filtrar por película, actor, año y resultado (esperado 200)
+GET {{host}}/api/award?movieId=1&actorId=1&year=1973&result=Ganador
+Authorization: Bearer {{token}}
+
+### 87. Consultar por Id (esperado 200)
+GET {{host}}/api/award/2
+Authorization: Bearer {{token}}
+
+### 88. Registrar nominación (queda con id 8) (esperado 201)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Director",
+  "year": 2020,
+  "movieId": 3,
+  "result": "Nominado"
+}
+
+### 89. Actualizar (pasa a Ganador) (esperado 200)
+PUT {{host}}/api/award/8
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 8,
+  "awardName": "Óscar",
+  "category": "Mejor Director",
+  "year": 2020,
+  "movieId": 3,
+  "result": "Ganador"
+}
+
+### 90. Eliminar (esperado 204)
+DELETE {{host}}/api/award/8
+Authorization: Bearer {{token}}
+
+### 91. Regla 1: la película no existe (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Director",
+  "year": 2020,
+  "movieId": 999,
+  "result": "Nominado"
+}
+
+### 92. Regla 1: el actor no existe (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Director",
+  "year": 2020,
+  "movieId": 3,
+  "result": "Nominado",
+  "actorId": 999
+}
+
+### 93. Regla 2: año anterior al estreno (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Director",
+  "year": 1960,
+  "movieId": 1,
+  "result": "Nominado"
+}
+
+### 94. Regla 2: año futuro (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Director",
+  "year": 2030,
+  "movieId": 3,
+  "result": "Nominado"
+}
+
+### 95. Regla 3: categoría de actuación sin actor (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Actriz",
+  "year": 1973,
+  "movieId": 1,
+  "result": "Nominado"
+}
+
+### 96. Regla 3: el actor no está en el reparto (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Actor",
+  "year": 1973,
+  "movieId": 1,
+  "actorId": 3,
+  "result": "Nominado"
+}
+
+### 97. Regla 4: ya hay un Ganador de ese premio, categoría y año (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Actor",
+  "year": 1973,
+  "movieId": 1,
+  "actorId": 2,
+  "result": "Ganador"
+}
+
+### 98. Regla 5: nominación ya registrada (esperado 400)
+POST {{host}}/api/award
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "awardName": "Óscar",
+  "category": "Mejor Actor de Reparto",
+  "year": 1973,
+  "movieId": 1,
+  "actorId": 2,
+  "result": "Nominado"
+}
+
+### =====================================================================
+### CASO DE USO NUEVO: BANDA SONORA (Soundtrack)
+### =====================================================================
+
+### 99. Consultar canciones (esperado 200)
+GET {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+
+### 100. Canciones de una película (ordenadas por minuto) (esperado 200)
+GET {{host}}/api/soundtrack?movieId=1
+Authorization: Bearer {{token}}
+
+### 101. Filtrar por artista y tipo (esperado 200)
+GET {{host}}/api/soundtrack?artist=newman&trackType=Original
+Authorization: Bearer {{token}}
+
+### 102. Consultar por Id (esperado 200)
+GET {{host}}/api/soundtrack/1
+Authorization: Bearer {{token}}
+
+### 103. Registrar canción (queda con id 9) (esperado 201)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "2:10",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### 104. Actualizar (esperado 200)
+PUT {{host}}/api/soundtrack/9
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 9,
+  "movieId": 3,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "2:15",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### 105. Eliminar (esperado 204)
+DELETE {{host}}/api/soundtrack/9
+Authorization: Bearer {{token}}
+
+### 106. Regla 1: la película no existe (esperado 400)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 999,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "2:10",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### 107. Regla 2: película no estrenada (esperado 400)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 4,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "2:10",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### 108. Regla 3: canción repetida en la película (esperado 400)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 2,
+  "songTitle": "Strange Things",
+  "artist": "Randy Newman",
+  "composer": "Jung Jae-il",
+  "duration": "2:10",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### 109. Regla 4: minuto mayor a la duración (Toy Story dura 81 min) (esperado 400)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 2,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "2:10",
+  "appearanceMinute": 82,
+  "trackType": "Original"
+}
+
+### 110. Regla 5: formato de duración inválido (esperado 400)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "3:7",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### 111. Regla 5: duración en cero (esperado 400)
+POST {{host}}/api/soundtrack
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "songTitle": "Zappaguri",
+  "artist": "Jung Jae-il",
+  "composer": "Jung Jae-il",
+  "duration": "0:00",
+  "appearanceMinute": 60,
+  "trackType": "Original"
+}
+
+### =====================================================================
+### CASO DE USO NUEVO: LOCACIONES DE RODAJE (FilmingLocation)
+### =====================================================================
+
+### 112. Consultar locaciones (esperado 200)
+GET {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+
+### 113. Filtrar por película, país y tipo (esperado 200)
+GET {{host}}/api/filminglocation?movieId=1&country=Italia&locationType=Exterior
+Authorization: Bearer {{token}}
+
+### 114. Consultar por Id (esperado 200)
+GET {{host}}/api/filminglocation/1
+Authorization: Bearer {{token}}
+
+### 115. Registrar locación (queda con id 9) (esperado 201)
+POST {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "placeName": "Jeonju Studio",
+  "city": "Jeonju",
+  "country": "Corea del Sur",
+  "locationType": "Estudio",
+  "shootingStartDate": "01-07-2018",
+  "shootingEndDate": "31-07-2018",
+  "sceneDescription": "Inundación del semisótano"
+}
+
+### 116. Actualizar (esperado 200)
+PUT {{host}}/api/filminglocation/9
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 9,
+  "movieId": 3,
+  "placeName": "Jeonju Studio",
+  "city": "Jeonju",
+  "country": "Corea del Sur",
+  "locationType": "Estudio",
+  "shootingStartDate": "01-07-2018",
+  "shootingEndDate": "31-07-2018",
+  "sceneDescription": "Escape bajo la lluvia"
+}
+
+### 117. Eliminar (esperado 204)
+DELETE {{host}}/api/filminglocation/9
+Authorization: Bearer {{token}}
+
+### 118. Regla 1: la película no existe (esperado 400)
+POST {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 999,
+  "placeName": "Jeonju Studio",
+  "city": "Jeonju",
+  "country": "Corea del Sur",
+  "locationType": "Estudio",
+  "shootingStartDate": "01-07-2018",
+  "shootingEndDate": "31-07-2018",
+  "sceneDescription": "Inundación del semisótano"
+}
+
+### 119. Regla 2: la fecha de fin es anterior a la de inicio (esperado 400)
+POST {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "placeName": "Jeonju Studio",
+  "city": "Jeonju",
+  "country": "Corea del Sur",
+  "locationType": "Estudio",
+  "shootingStartDate": "01-07-2018",
+  "shootingEndDate": "01-06-2018",
+  "sceneDescription": "Inundación del semisótano"
+}
+
+### 120. Regla 3: el rodaje termina el día del estreno o después (esperado 400)
+POST {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "placeName": "Jeonju Studio",
+  "city": "Jeonju",
+  "country": "Corea del Sur",
+  "locationType": "Estudio",
+  "shootingStartDate": "01-07-2018",
+  "shootingEndDate": "30-05-2019",
+  "sceneDescription": "Inundación del semisótano"
+}
+
+### 121. Regla 4: lugar y ciudad repetidos en la película (esperado 400)
+POST {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "placeName": "Bar Vitelli",
+  "city": "Savoca",
+  "country": "Corea del Sur",
+  "locationType": "Estudio",
+  "shootingStartDate": "01-07-1971",
+  "shootingEndDate": "02-07-1971",
+  "sceneDescription": "Inundación del semisótano"
+}
+
+### 122. Regla 5: tipo distinto de Estudio o Exterior (esperado 400)
+POST {{host}}/api/filminglocation
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "placeName": "Jeonju Studio",
+  "city": "Jeonju",
+  "country": "Corea del Sur",
+  "locationType": "Playa",
+  "shootingStartDate": "01-07-2018",
+  "shootingEndDate": "31-07-2018",
+  "sceneDescription": "Inundación del semisótano"
+}
+
+### =====================================================================
+### DAPPER Y REPORTES
+### =====================================================================
+
+### 123. GET con Dapper: últimos premios (esperado 200)
+GET {{host}}/api/award/dapper?limit=5
+Authorization: Bearer {{token}}
+
+### 124. Reporte: actores con más premios ganados (esperado 200)
+GET {{host}}/api/reportes/actores-mas-premiados?limit=10
+Authorization: Bearer {{token}}
+
+### 125. Reporte: películas con más canciones (esperado 200)
+GET {{host}}/api/reportes/peliculas-mas-canciones?limit=10
+Authorization: Bearer {{token}}
+
+### 126. Reporte: países con más locaciones (esperado 200)
+GET {{host}}/api/reportes/paises-locaciones?limit=10
+Authorization: Bearer {{token}}

@@ -1,4 +1,5 @@
 ﻿using SistemaPeliculas.Core.Entities;
+using SistemaPeliculas.Core.Exceptions;
 using SistemaPeliculas.Core.Interfaces;
 using SistemaPeliculas.Services.Interfaces;
 using System;
@@ -23,6 +24,12 @@ namespace SistemaPeliculas.Services.Services
 
         public async Task RegisterUser(Security security)
         {
+            //1. El login no puede repetirse
+            var existing = await _unitOfWork.SecurityRepository
+                .GetLoginByCredentials(new UserLogin { User = security.Login });
+            if (existing != null)
+                throw new BusinessException($"Ya existe un usuario con el login '{security.Login}'");
+
             await _unitOfWork.SecurityRepository.Add(security);
             await _unitOfWork.SaveChangesAsync();
         }

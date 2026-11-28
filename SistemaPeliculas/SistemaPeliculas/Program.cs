@@ -128,6 +128,7 @@ namespace SistemaPeliculas
             builder.Services.AddScoped<ActualizarSoundtrackDtoValidator>();
             builder.Services.AddScoped<CrearFilmingLocationDtoValidator>();
             builder.Services.AddScoped<ActualizarFilmingLocationDtoValidator>();
+            builder.Services.AddScoped<CrearSecurityDtoValidator>();
 
             var app = builder.Build();
 

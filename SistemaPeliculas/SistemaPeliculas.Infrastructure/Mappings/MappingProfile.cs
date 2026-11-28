@@ -61,6 +61,7 @@ namespace SistemaPeliculas.Infrastructure.Mappings
             CreateMap<AwardDetalle, AwardDto>();
 
             CreateMap<Security, SecurityDto>().ReverseMap();
+            CreateMap<Security, SecurityResponseDto>();
 
             CreateMap<Soundtrack, SoundtrackDto>()
                 .ForMember(d => d.MovieTitle, o => o.MapFrom(s => s.Movie != null ? s.Movie.Title : null));

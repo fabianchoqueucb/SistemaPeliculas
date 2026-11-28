@@ -42,6 +42,10 @@ namespace SistemaPeliculas.Api.Controllers
 
         private async Task<(bool, Security)> IsValidUser(UserLogin login)
         {
+            // Sin password no hay nada que comprobar → 401
+            if (string.IsNullOrEmpty(login.Password))
+                return (false, null!);
+
             var user = await _securityService.GetLoginByCredentials(login);
 
             // Si el login no existe, no hay password que comprobar → 401
