@@ -208,3 +208,75 @@ Las respuestas correctas de los casos de uso y reportes se devuelven dentro de u
 ## Probar la API
 
 Usar el archivo `SistemaPeliculas/SistemaPeliculas/SistemaPeliculas.http` (Visual Studio o la extensión REST Client de VS Code). Tiene el login, todos los endpoints y un ejemplo que hace fallar cada regla, con el estado esperado en el título. Primero ejecutar las dos peticiones de login y pegar los tokens en `@token` y `@tokenConsumer`.
+
+## Preparar Azure
+
+La API puede usar Azure Database for MySQL y Azure App Service mediante variables de entorno, sin modificar el código.
+
+### Base de datos
+
+1. Crear una instancia de Azure Database for MySQL.
+2. Permitir las IP necesarias en **Networking**.
+3. Crear o seleccionar la base `DbPeliculas`.
+4. Ejecutar [Database/DbPeliculas.sql](Database/DbPeliculas.sql) sobre esa base.
+
+Configurar en Azure App Service la variable:
+
+```text
+ConnectionStrings__ConnectionMySql
+```
+
+Con un valor similar a:
+
+```text
+server=SERVIDOR.mysql.database.azure.com;port=3306;database=DbPeliculas;uid=USUARIO;pwd=CONTRASENA;SslMode=Required;
+```
+
+También se deben configurar las siguientes variables:
+
+```text
+Authentication__SecretKey=una-clave-secreta-de-al-menos-32-caracteres
+Authentication__Issuer=https://DOMINIO-AZURE.azurewebsites.net
+Authentication__Audience=https://DOMINIO-AZURE.azurewebsites.net
+ASPNETCORE_ENVIRONMENT=Production
+```
+
+No incluir contraseñas reales en `appsettings.json` ni confirmar archivos con secretos.
+
+### Publicar en Azure App Service
+
+La aplicación se publica desde la carpeta `SistemaPeliculas`:
+
+```powershell
+dotnet publish SistemaPeliculas/SistemaPeliculas.Api.csproj -c Release -o publish
+Compress-Archive -Path publish\* -DestinationPath publish.zip -Force
+az webapp deploy --resource-group GRUPO_RECURSOS --name NOMBRE_APP --src-path publish.zip
+```
+
+Crear `publish.zip` desde el directorio generado antes de ejecutar `az webapp deploy`.
+
+Verificar el despliegue:
+
+```text
+https://NOMBRE_APP.azurewebsites.net/health
+```
+
+La respuesta debe indicar `status: healthy`.
+
+### Entorno desplegado
+
+Despliegue actual del proyecto:
+
+```text
+https://peliculas-grupo4-2026.azurewebsites.net
+https://peliculas-grupo4-2026.azurewebsites.net/health
+```
+
+Recursos utilizados:
+
+- Grupo de recursos: `socialmedia-gr`
+- Servidor MySQL: `fabianmysql`
+- Base de datos: `DbPeliculas`
+- App Service: `peliculas-grupo4-2026`
+- Plan: `myB1Plan` (B1, Linux)
+- Región: Brazil South

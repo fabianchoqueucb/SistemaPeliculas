@@ -147,6 +147,11 @@ namespace SistemaPeliculas
             app.UseAuthorization();
 
             app.MapControllers();
+            app.MapGet("/health", () => Results.Ok(new
+            {
+                status = "healthy",
+                environment = app.Environment.EnvironmentName
+            })).AllowAnonymous();
 
             app.Run();
         }
